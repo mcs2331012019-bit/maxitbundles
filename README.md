@@ -39,7 +39,33 @@ npm start
 Open `http://localhost:3000` — place a test order and check your Telegram.
 
 ## 4. Deploy so customers can reach it
-Any Node host works. Free/cheap options:
+
+### Option A — Vercel
+Vercel doesn't run `server.js` directly (it can't run a long-lived
+`app.listen()` process) — it runs the files under `api/` as individual
+serverless functions and serves `public/` as static files. This repo
+already has both: `api/order.js` is the serverless version of the same
+Telegram logic, and `public/index.html` is unchanged.
+
+1. In the Vercel dashboard, **Add New → Project**, import this GitHub repo.
+2. **Root Directory**: make sure it's set to the folder that directly
+   contains `package.json`, `public/`, and `api/` — not a parent folder
+   that merely contains that folder. (This was the cause of the 404: if
+   Root Directory points above where these actually live, Vercel finds
+   nothing to serve.)
+3. **Framework Preset**: "Other" (no build step needed).
+4. **Environment Variables**: add `TELEGRAM_BOT_TOKEN` and
+   `TELEGRAM_CHAT_ID` under Project Settings → Environment Variables
+   (this replaces `.env`, which Vercel never reads).
+5. Deploy. The page loads at your `*.vercel.app` URL, and the frontend's
+   `fetch("/api/order")` is automatically routed to `api/order.js`.
+
+`server.js` is still there for local development (`npm start`) — Vercel
+simply ignores it.
+
+### Option B — a plain Node host
+Any of these run `server.js` as-is (long-lived process, no `api/` folder
+needed):
 - **Render.com** — "New Web Service", connect this folder/repo, build
   command `npm install`, start command `npm start`, add the two env vars
   in its dashboard.
